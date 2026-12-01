@@ -2182,10 +2182,10 @@
           return;
         }
 
-        // Her açılışta önceki oturumu tamamen sıfırla ve yeni nesne oluştur
+        // Metin silindikten veya önceki kayıt bittikten sonra her tıklamada sıfırdan temiz oturum aç
         stopSpeechRecognition();
+        speechBaseText = sourceTextarea.value.trim();
 
-        // Görsel olarak hemen dinleme moduna al (iOS/Chrome izin penceresi veya başlangıç gecikmesinde takılmasın)
         isListening = true;
         micBtn.classList.add('listening');
         micIcon.textContent = '⏹️';
@@ -2202,7 +2202,6 @@
           rec.maxAlternatives = 1;
           const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
           rec.continuous = !isIOS;
-          speechBaseText = sourceTextarea.value.trim();
 
           let sessionFinalText = '';
 
@@ -2297,126 +2296,13 @@
         }
       }
 
-      function toggleSpeechRecognition() {
-        const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognitionCtor) {
-          statusFeedback.textContent = 'Bu tarayıcı/görünüm sesle yazmayı desteklemiyor; Safari veya Chrome ile açın.';
-          return;
-        }
-
-        if (isListening) {
-          stopSpeechRecognition();
-          if (sourceTextarea.value.trim()) {
-            performTranslation(true, true);
-          }
-          return;
-        }
-
-        // Önceki oturumu tamamen temizleyip yeni oturum başlat (tekrar denemelerde kilitlenmeyi önler)
-        stopSpeechRecognition();
-
-        try {
-          const rec = new SpeechRecognitionCtor();
-          speechRecognition = rec;
-          rec.lang = direction === 'ru-tr' ? 'ru-RU' : 'tr-TR';
-          rec.interimResults = true;
-          rec.maxAlternatives = 1;
-          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
-          rec.continuous = !isIOS;
-          speechBaseText = sourceTextarea.value.trim();
-
-          rec.onstart = () => {
-            if (speechRecognition !== rec) return;
-            isListening = true;
-            micBtn.classList.add('listening');
-            micIcon.textContent = '⏹️';
-            micBtnLabel.textContent = 'Dinliyor...';
-            statusFeedback.textContent = direction === 'ru-tr'
-              ? 'Rusça konuşun (ru-RU), anında Türkçeye çevrilsin...'
-              : 'Türkçe konuşun (tr-TR), anında Rusçaya çevrilsin...';
-          };
-
-          rec.onresult = (event) => {
-            if (speechRecognition !== rec) return;
-            let finalTranscript = '';
-            let interimTranscript = '';
-
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-              const res = event.results[i];
-              const txt = res[0] && res[0].transcript ? res[0].transcript : '';
-              if (res.isFinal) {
-                finalTranscript += txt + ' ';
-              } else {
-                interimTranscript += txt;
-              }
-            }
-
-            if (finalTranscript.trim()) {
-              speechBaseText = (speechBaseText + ' ' + finalTranscript.trim()).trim();
-            }
-
-            const combined = (speechBaseText + ' ' + interimTranscript).trim();
-            sourceTextarea.value = combined;
-            if (direction === 'ru-tr' || isCyrillic(combined)) {
-              cyrillicManuallyHidden = false;
-            }
-            updateWordCount();
-            renderSpellingSuggestions();
-            syncCyrillicKeyboardVisibility();
-
-            if (combined) {
-              performTranslation(false, false);
-              if (finalTranscript.trim()) {
-                scheduleLiveTranslation();
-              }
-            }
-          };
-
-          rec.onerror = (event) => {
-            if (speechRecognition !== rec) return;
-            const errCode = event && event.error ? event.error : '';
-            stopSpeechRecognition();
-            if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
-              statusFeedback.textContent = 'Mikrofon izni kapalı. iPhone Ayarlar > Safari/Tarayıcı > Mikrofon iznini açın.';
-            } else if (errCode === 'audio-capture') {
-              statusFeedback.textContent = 'Mikrofon aygıtına erişilemedi veya başka uygulama kullanıyor.';
-            } else if (errCode === 'network') {
-              statusFeedback.textContent = 'Ses tanıma için internet bağlantısı gerekiyor.';
-            } else if (errCode === 'no-speech') {
-              statusFeedback.textContent = 'Ses duyulmadı; mikrofona biraz daha yakın konuşup tekrar basın.';
-            } else if (errCode === 'language-not-supported') {
-              statusFeedback.textContent = direction === 'ru-tr'
-                ? 'Bu cihazda Rusça (ru-RU) ses tanıma paketi bulunamadı; iPhone Ayarlar > Genel > Klavye > Dikte Dilleri kısmından Rusçayı ekleyin.'
-                : 'Bu dil için ses tanıma desteklenmiyor.';
-            } else if (errCode !== 'aborted') {
-              statusFeedback.textContent = `Ses tanıma hatası (${errCode || 'bilinmiyor'}), tekrar deneyin.`;
-            }
-          };
-
-          rec.onend = () => {
-            if (speechRecognition !== rec) return;
-            const hadText = Boolean(sourceTextarea.value.trim());
-            const wasActive = isListening;
-            speechRecognition = null;
-            isListening = false;
-            micBtn.classList.remove('listening');
-            micIcon.textContent = '🎤';
-            micBtnLabel.textContent = 'Mikrofon';
-            if (wasActive && hadText) {
-              performTranslation(true, true);
-            }
-          };
-
-          rec.start();
-        } catch (e) {
-          stopSpeechRecognition();
-          statusFeedback.textContent = 'Mikrofon başlatılamadı; sayfayı HTTPS/Safari üzerinden açın.';
-        }
-      }
-
       sourceTextarea.addEventListener('input', () => {
         if (isCyrillic(sourceTextarea.value)) {
           cyrillicManuallyHidden = false;
+        }
+        // Kullanıcı metni sildiyse eski konuşma taban metnini de sıfırla
+        if (!sourceTextarea.value.trim()) {
+          speechBaseText = '';
         }
         updateWordCount();
         renderSpellingSuggestions();
