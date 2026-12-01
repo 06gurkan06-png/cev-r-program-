@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TR–RU Çeviri" />
+  <meta name="theme-color" content="#2563eb" />
+  <link id="dynamicManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <title>Türkçe – Rusça Çeviri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Harici CSS yüklenmese bile düzenli ve okunaklı görünüm sağlayan temel stiller */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #0f172a;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .translator-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .translator-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .bottom-grid {
+        grid-template-columns: 1.65fr 1fr;
+      }
+    }
+
+    .card-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+
+    .lang-pill-tr {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .lang-pill-ru {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .char-counter {
+      font-size: 12px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
+    .swap-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .swap-btn:hover {
+      background: #2563eb;
+    }
+
+    .swap-btn:active {
+      transform: scale(0.97);
+    }
+
+    .source-textarea {
+      width: 100%;
+      min-height: 120px;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.55;
+      color: #0f172a;
+      padding: 4px 0;
+    }
+
+    .source-textarea::placeholder {
+      color: #94a3b8;
+    }
+
+    .btn-soft {
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .btn-soft:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-soft.active-kbd {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .btn-primary {
+      padding: 10px 20px;
+      border-radius: 14px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-mic {
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mic:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .btn-mic.listening {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+    }
+
+    .spelling-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .spelling-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .spell-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .spell-chip:hover {
+      background: #fef3c7;
+    }
+
+    .cyrillic-panel {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 10px;
+    }
+
+    .cyr-row {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .cyr-row-last {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .cyr-key {
+      min-height: 38px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 1px 0 #94a3b8;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      padding: 0;
+    }
+
+    .cyr-key:hover {
+      background: #eff6ff;
+      border-color: #60a5fa;
+    }
+
+    .cyr-key:active {
+      background: #dbeafe;
+      transform: translateY(1px);
+    }
+
+    .cyr-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cyr-space {
+      flex: 1;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .cyr-backspace {
+      padding: 0 14px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid #fecdd3;
+      background: #fff1f2;
+      font-size: 12px;
+      font-weight: 800;
+      color: #be123c;
+      cursor: pointer;
+    }
+
+    .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+
+    .status-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .output-box {
+      min-height: 112px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .output-placeholder {
+      color: #94a3b8;
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .pron-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .pron-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    .pron-value {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .phrases-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .phrases-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .phrase-card {
+      text-align: left;
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .phrase-card:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .phrase-tr {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .phrase-ru {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-top: 3px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      width: 100%;
+      text-align: left;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .history-item:hover {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Başlık -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-badge">TR/РУ</div>
+          <div>
+            <h1 class="brand-title">Türkçe – Rusça Çeviri</h1>
+            <p id="directionSubtitle" class="brand-sub">
+              Türkçe → Rusça (Kiril) • Yazım önerili, ek çözümlemeli ve Kiril klavyeli
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span id="offlineStatusPill" class="btn-soft" style="cursor: default; font-size: 11px;">Çevrimiçi</span>
+          <button id="toggleCyrillicBtn" type="button" class="btn-soft">АБВ Klavye</button>
+          <button id="clearAllBtn" type="button" class="btn-soft">Temizle</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="main-container">
+      <section class="translator-grid">
+        <!-- Kaynak Metin Paneli -->
+        <div class="card-panel">
+          <div>
+            <div class="panel-top">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="sourceLangBadge" class="lang-pill-tr">Türkçe</span>
+                <span id="wordCountText" class="char-counter">0 karakter</span>
+              </div>
+
+              <button id="swapLangBtn" type="button" class="swap-btn" title="Çeviri yönünü değiştir">
+                <span>⇄</span>
+                <span id="swapBtnLabel">TR → RU</span>
+              </button>
+            </div>
+
+            <textarea
+              id="sourceTextarea"
+              class="source-textarea"
+              placeholder="Çevirmek istediğiniz kelimeyi veya cümleyi yazın... (Örn: Tren istasyonuna nasıl giderim?, vejetaryen)"
+            ></textarea>
+
+            <!-- Yazım Düzeltme Önerileri -->
+            <div id="spellingBox" class="spelling-box hidden">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <span style="font-size: 12px; font-weight: 800; color: #78350f;">
+                  Yazım düzeltme önerisi (seçince otomatik çevrilir):
+                </span>
+                <span id="spellingHint" style="font-size: 11px; font-weight: 700; color: #b45309;"></span>
+              </div>
+              <div id="spellingChips" class="spelling-chips"></div>
+            </div>
+
+            <!-- Kiril Alfabesi Klavyesi -->
+            <div id="cyrillicKeyboardPanel" class="cyrillic-panel hidden" style="margin-top: 10px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-size: 12px; font-weight: 800; color: #1e293b;">
+                  Kiril Alfabesi Klavyesi (Русский алфавит)
+                </span>
+                <button id="hideCyrillicBtn" type="button" class="btn-soft" style="padding: 3px 8px; font-size: 11px;">
+                  Kapat ✕
+                </button>
+              </div>
+              <div id="cyrillicKeysContainer"></div>
+              <div class="cyr-controls">
+                <button id="cyrSpaceBtn" type="button" class="cyr-space">Boşluk</button>
+                <button id="cyrBackspaceBtn" type="button" class="cyr-backspace">⌫ Sil</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <span id="statusFeedback" class="status-text">Yazdıkça veya Çevir'e basınca çevrilir.</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button id="micBtn" type="button" class="btn-mic" title="Mikrofonla konuş ve anında çevir">
+                <span id="micIcon">🎤</span>
+                <span id="micBtnLabel">Mikrofon</span>
+              </button>
+              <button id="translateBtn" type="button" class="btn-primary">Çevir</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hedef Çeviri Paneli -->
+        <div class="card-panel">
+          <div>
+            <div class="panel-top">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="targetLangBadge" class="lang-pill-ru">Rusça (Kiril)</span>
+                <span id="engineBadge" class="char-counter"></span>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button id="speakBtn" type="button" class="btn-soft">🔊 Seslendir</button>
+                <button id="copyBtn" type="button" class="btn-soft">Kopyala</button>
+                <button id="whatsappShareBtn" type="button" class="btn-soft">WhatsApp</button>
+              </div>
+            </div>
+
+            <div id="translatedOutput" class="output-box">
+              <span class="output-placeholder">Çeviri burada görünecek...</span>
+            </div>
+
+            <div id="pronunciationBox" class="pron-box hidden">
+              <div class="pron-label">Okunuş / Transkripsiyon</div>
+              <div id="pronunciationOutput" class="pron-value"></div>
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <button
+              id="savePhraseBtn"
+              type="button"
+              style="border: none; background: transparent; color: #2563eb; font-size: 12px; font-weight: 800; cursor: pointer; padding: 0;"
+            >
+              ★ Kalıplara Kaydet
+            </button>
+            <span id="copyConfirmText" style="font-size: 12px; font-weight: 700; color: #059669;"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kalıplar ve Geçmiş -->
+      <section class="bottom-grid">
+        <div class="card-panel">
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+              <h2 style="margin: 0; font-size: 14px; font-weight: 800;">Sık Kullanılan Kalıplar</h2>
+              <span style="font-size: 11.5px; color: #94a3b8; font-weight: 500;">Dokunarak anında çevir</span>
+            </div>
+            <div id="phrasesGrid" class="phrases-grid"></div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+              <h2 style="margin: 0; font-size: 14px; font-weight: 800;">Geçmiş Çeviriler</h2>
+              <button
+                id="clearHistoryBtn"
+                type="button"
+                style="border: none; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer;"
+              >
+                Geçmişi Sil
+              </button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let direction = 'tr-ru';
+      let lastTranslatedPayload = { text: '', pron: '', sourceLabelText: '' };
+      let liveDebounceTimer = null;
+      let historyRecordTimer = null;
+      let cyrillicManuallyHidden = false;
+      let cyrillicForceOpen = false;
+      let speechRecognition = null;
+      let isListening = false;
+      let speechBaseText = '';
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const DEFAULT_PHRASES = [
+        { tr: 'Tren istasyonuna nasıl giderim?', ru: 'Как мне добраться до железнодорожного вокзала?', pron: 'Kak mne dobrat′sya do jeleznodorojnogo vokzala?' },
+        { tr: 'Merhaba, bana yardımcı olabilir misiniz?', ru: 'Здравствуйте, вы можете мне помочь?', pron: 'Zdravstvuyte, vı mojete mne pomoch′?' },
+        { tr: 'Bu ne kadar?', ru: 'Сколько это стоит?', pron: 'Skol′ko eto stoit?' },
+        { tr: 'Ben vejetaryenim', ru: 'Я вегетарианец', pron: 'Ya vegetariyanets' },
+        { tr: 'Anlamıyorum, lütfen yavaş konuşun', ru: 'Я не понимаю, говорите помедленнее, пожалуйста', pron: 'Ya ne ponimayu, govorite pomedlennee, pojalusta' },
+        { tr: 'Hesabı alabilir miyim?', ru: 'Можно счёт, пожалуйста?', pron: 'Mojno schyot, pojalusta?' }
+      ];
+
+      const LEXICON_CLUSTERS = {
+        selamlasma: {
+          'merhaba': 'здравствуйте', 'selam': 'привет', 'günaydın': 'доброе утро', 'iyi akşamlar': 'добрый вечер',
+          'iyi geceler': 'спокойной ночи', 'hoşça kalın': 'до свидания', 'görüşürüz': 'увидимся', 'teşekkürler': 'спасибо',
+          'sağ ol': 'спасибо', 'rica ederim': 'пожалуйста', 'lütfen': 'пожалуйста', 'özür dilerim': 'извините',
+          'afedersiniz': 'простите', 'evet': 'да', 'hayır': 'нет', 'tamam': 'хорошо', 'belki': 'возможно',
+          'nasılsın': 'как дела', 'nasılsınız': 'как ваши дела', 'adın ne': 'как тебя зовут', 'adım': 'меня зовут'
+        },
+        kisiler_zamirler: {
+          'ben': 'я', 'beni': 'меня', 'bana': 'мне', 'benim': 'мой', 'sen': 'ты', 'seni': 'тебя', 'sana': 'тебе',
+          'senin': 'твой', 'o': 'он', 'onu': 'его', 'ona': 'ему', 'onun': 'его', 'biz': 'мы', 'bizi': 'нас',
+          'bize': 'нам', 'bizim': 'наш', 'siz': 'вы', 'sizi': 'вас', 'size': 'вам', 'sizin': 'ваш',
+          'onlar': 'они', 'onları': 'их', 'onlara': 'им', 'onların': 'их', 'bu': 'это', 'şu': 'то',
+          'kim': 'кто', 'ne': 'что', 'nerede': 'где', 'nereye': 'куда', 'nereden': 'откуда',
+          'ne zaman': 'когда', 'neden': 'почему', 'niçin': 'зачем', 'nasıl': 'как', 'ne kadar': 'сколько', 'hangi': 'какой'
+        },
+        ulasim_sehir: {
+          'tren': 'поезд', 'tren istasyonu': 'железнодорожный вокзал', 'istasyon': 'станция', 'gar': 'вокзал',
+          'otobüs': 'автобус', 'otobüs durağı': 'автобусная остановка', 'durak': 'остановка', 'metro': 'метро',
+          'taksi': 'такси', 'uçak': 'самолёт', 'havalimanı': 'аэропорт', 'havaalanı': 'аэропорт', 'gemi': 'корабль',
+          'liman': 'порт', 'bilet': 'билет', 'yol': 'дорога', 'cadde': 'проспект', 'sokak': 'улица',
+          'şehir': 'город', 'ülke': 'страна', 'otel': 'отель', 'oda': 'комната', 'anahtar': 'ключ',
+          'harita': 'карта', 'bavul': 'чемодан', 'çanta': 'сумка', 'pasaport': 'паспорт', 'vize': 'виза',
+          'sağ': 'право', 'sol': 'лево', 'sağa': 'направо', 'sola': 'налево', 'düz': 'прямо', 'yakın': 'близко', 'uzak': 'далеко'
+        },
+        yiyecek_icecek_diyet: {
+          'vejetaryen': 'вегетарианец', 'vejetaryenlik': 'вегетарианство', 'vegan': 'веган',
+          'yemek': 'еда', 'kahvaltı': 'завтрак', 'öğle yemeği': 'обед', 'akşam yemeği': 'ужин',
+          'su': 'вода', 'çay': 'чай', 'kahve': 'кофе', 'süt': 'молоко', 'meyve suyu': 'сок',
+          'ekmek': 'хлеб', 'peynir': 'сыр', 'tereyağı': 'масло', 'yumurta': 'яйцо', 'et': 'мясо',
+          'tavuk': 'курица', 'balık': 'рыба', 'sebze': 'овощ', 'sebzeler': 'овощи', 'meyve': 'фрукт', 'meyveler': 'фрукты',
+          'domates': 'помидор', 'salatalık': 'огурец', 'patates': 'картофель', 'soğan': 'лук', 'sarımsak': 'чеснок',
+          'pirinç': 'рис', 'pilav': 'плов', 'çorba': 'суп', 'salata': 'салат', 'tatlı': 'десерт',
+          'şeker': 'сахар', 'tuz': 'соль', 'biber': 'перец', 'yağ': 'масло', 'zeytinyağı': 'оливковое масло',
+          'elma': 'яблоко', 'muz': 'банан', 'portakal': 'апельсин', 'üzüm': 'виноград', 'karpuz': 'арбуз',
+          'hesap': 'счёт', 'menü': 'меню', 'restoran': 'ресторан', 'kafe': 'кафе', 'fırın': 'пекарня', 'market': 'магазин'
+        },
+        zaman_sayilar: {
+          'bugün': 'сегодня', 'yarın': 'завтра', 'dün': 'вчера', 'şimdi': 'сейчас', 'hemen': 'сразу',
+          'sabah': 'утро', 'öğle': 'полдень', 'akşam': 'вечер', 'gece': 'ночь', 'gün': 'день',
+          'hafta': 'неделя', 'ay': 'месяц', 'yıl': 'год', 'saat': 'час', 'dakika': 'минута',
+          'pazartesi': 'понедельник', 'salı': 'вторник', 'çarşamba': 'среда', 'perşembe': 'четверг',
+          'cuma': 'пятница', 'cumartesi': 'суббота', 'pazar': 'воскресенье',
+          'bir': 'один', 'iki': 'два', 'üç': 'три', 'dört': 'четыре', 'beş': 'пять',
+          'altı': 'шесть', 'yedi': 'семь', 'sekiz': 'восемь', 'dokuz': 'девять', 'on': 'десять',
+          'yirmi': 'двадцать', 'otuz': 'тридцать', 'kırk': 'сорок', 'elli': 'пятьдесят', 'yüz': 'сто', 'bin': 'тысяча'
+        },
+        sifatlar_durumlar: {
+          'iyi': 'хороший', 'kötü': 'плохой', 'güzel': 'красивый', 'çirkin': 'некрасивый',
+          'büyük': 'большой', 'küçük': 'маленький', 'yeni': 'новый', 'eski': 'старый',
+          'sıcak': 'горячий', 'soğuk': 'холодный', 'ılık': 'тёплый', 'ucuz': 'дешёвый', 'pahalı': 'дорогой',
+          'kolay': 'лёгкий', 'zor': 'трудный', 'hızlı': 'быстрый', 'yavaş': 'медленный',
+          'açık': 'открытый', 'kapalı': 'закрытый', 'dolu': 'полный', 'boş': 'пустой',
+          'mutlu': 'счастливый', 'üzgün': 'грустный', 'yorgun': 'уставший', 'hasta': 'больной', 'sağlıklı': 'здоровый',
+          'var': 'есть', 'yok': 'нет', 'lazım': 'нужно', 'gerek': 'нужно', 'mümkün': 'возможно', 'yasak': 'запрещено'
+        },
+        fiiller_kokler: {
+          'gitmek': 'идти', 'git': 'иди', 'gelmek': 'приходить', 'gel': 'приходи', 'almak': 'брать', 'al': 'бери',
+          'vermek': 'давать', 'ver': 'дай', 'istemek': 'хотеть', 'bilmek': 'знать', 'anlamak': 'понимать',
+          'konuşmak': 'говорить', 'söylemek': 'сказать', 'yapmak': 'делать', 'etmek': 'делать',
+          'görmek': 'видеть', 'bakmak': 'смотреть', 'dinlemek': 'слушать', 'duymak': 'слышать',
+          'yemek': 'есть', 'içmek': 'пить', 'uyumak': 'спать', 'uyanmak': 'просыпаться',
+          'çalışmak': 'работать', 'okumak': 'читать', 'yazmak': 'писать', 'aramak': 'искать',
+          'bulmak': 'находить', 'beklemek': 'ждать', 'başlamak': 'начинать', 'bitirmek': 'заканчивать',
+          'sevmek': 'любить', 'yardım etmek': 'помогать', 'yardım': 'помощь', 'kalmak': 'оставаться', 'çıkmak': 'выходить', 'girmek': 'входить'
+        },
+        genel_kelimeler: {
+          'ev': 'дом', 'iş': 'работа', 'okul': 'школа', 'üniversite': 'университет', 'hastane': 'больница',
+          'eczane': 'аптека', 'banka': 'банк', 'para': 'деньги', 'kart': 'карта', 'telefon': 'телефон',
+          'internet': 'интернет', 'mesaj': 'сообщение', 'kitap': 'книга', 'kalem': 'ручка', 'kağıt': 'бумага',
+          'masa': 'стол', 'sandalye': 'стул', 'kapı': 'дверь', 'pencere': 'окно', 'yatak': 'кровать',
+          'banyo': 'ванная', 'tuvalet': 'туалет', 'doktor': 'врач', 'hemşire': 'медсестра', 'öğretmen': 'учитель',
+          'öğrenci': 'студент', 'arkadaş': 'друг', 'aile': 'семья', 'anne': 'мать', 'baba': 'отец',
+          'çocuk': 'ребёнок', 'kardeş': 'брат или сестра', 'adam': 'мужчина', 'kadın': 'женщина', 'insan': 'человек',
+          'hava': 'погода', 'güneş': 'солнце', 'yağmur': 'дождь', 'kar': 'снег', 'rüzgar': 'ветер',
+          'deniz': 'море', 'dağ': 'гора', 'nehir': 'река', 'orman': 'лес', 'ağaç': 'дерево', 'çiçek': 'цветок',
+          'köpek': 'собака', 'kedi': 'кошка', 'kuş': 'птица', 'renk': 'цвет', 'beyaz': 'белый', 'siyah': 'чёрный',
+          'kırmızı': 'красный', 'mavi': 'синий', 'yeşil': 'зелёный', 'sarı': 'жёлтый'
+        }
+      };
+
+      const trToRuDict = new Map();
+      const ruToTrDict = new Map();
+      const allTurkishWordsSet = new Set();
+      let allTurkishWordsList = [];
+      let allTurkishWordsFoldedList = [];
+
+      function normalizeText(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/[’']/g, "'")
+          .replace(/[^\p{L}\p{N}\s'?!.,-]/gu, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      Object.values(LEXICON_CLUSTERS).forEach((cluster) => {
+        Object.entries(cluster).forEach(([trKey, ruVal]) => {
+          const k = normalizeText(trKey);
+          const v = String(ruVal || '').trim();
+          if (k && v) {
+            trToRuDict.set(k, v);
+            allTurkishWordsSet.add(k);
+            const ruNorm = normalizeText(v);
+            if (ruNorm && !ruToTrDict.has(ruNorm)) {
+              ruToTrDict.set(ruNorm, trKey);
+            }
+          }
+        });
+      });
+
+      const ALL_TURKISH_WORDS = Array.from(allTurkishWordsSet);
+      allTurkishWordsList = ALL_TURKISH_WORDS;
+      allTurkishWordsFoldedList = ALL_TURKISH_WORDS.map(w => foldTurkishAscii(w));
+
+      const COMMON_TYPO_MAP = {
+        'vejeteryan': 'vejetaryen',
+        'vejeteryen': 'vejetaryen',
+        'vegetaryen': 'vejetaryen',
+        'istasyona': 'istasyon',
+        'istasyoun': 'istasyon',
+        'nasl': 'nasıl',
+        'nasil': 'nasıl',
+        'nsıl': 'nasıl',
+        'giderim': 'gitmek',
+        'gidrim': 'gitmek',
+        'yapiyorum': 'yapıyorum',
+        'gidiyorum': 'gidiyorum',
+        'biliyorum': 'biliyorum',
+        'anliyorum': 'anlıyorum',
+        'meraba': 'merhaba',
+        'mrhaba': 'merhaba',
+        'tesekkur': 'teşekkürler',
+        'tesekkurler': 'teşekkürler',
+        'teşekkür': 'teşekkürler',
+        'lutfen': 'lütfen',
+        'ozur': 'özür dilerim',
+        'anlamiyorum': 'anlamıyorum',
+        'havalimani': 'havalimanı',
+        'havaalani': 'havalimanı',
+        'otobus': 'otobüs',
+        'pazartesi': 'pazartesi',
+        'carsamba': 'çarşamba',
+        'persembe': 'perşembe',
+        'cumartesi': 'cumartesi',
+        'sicak': 'sıcak',
+        'soguk': 'soğuk',
+        'buyuk': 'büyük',
+        'kucuk': 'küçük',
+        'guzel': 'güzel',
+        'simdi': 'şimdi',
+        'yarin': 'yarın',
+        'bugun': 'bugün',
+        'edebilirmisin': 'edebilir misin',
+        'yapabilirmisin': 'yapabilir misin',
+        'gelebilirmisin': 'gelebilir misin',
+        'gidebilirmisin': 'gidebilir misin',
+        'alabilirmisin': 'alabilir misin',
+        'verebilirmisin': 'verebilir misin',
+        'bilebilirmisin': 'bilebilir misin',
+        'anlayabilirmisin': 'anlayabilir misin'
+      };
+
+      const TURKISH_CONJUGATED_FORMS = {
+        'istiyorum': 'хочу',
+        'istiyorsun': 'хочешь',
+        'istiyor': 'хочет',
+        'istiyoruz': 'хотим',
+        'istiyorsunuz': 'хотите',
+        'istiyorlar': 'хотят',
+        'istemiyorum': 'не хочу',
+        'yapıyorum': 'делаю',
+        'yapiyorum': 'делаю',
+        'yapıyorsun': 'делаешь',
+        'yapıyor': 'делает',
+        'yapıyoruz': 'делаем',
+        'yapıyorsunuz': 'делаете',
+        'yapıyorlar': 'делают',
+        'yapmıyorum': 'не делаю',
+        'gidiyorum': 'иду',
+        'gidiyorsun': 'идёшь',
+        'gidiyor': 'идёт',
+        'gidiyoruz': 'идём',
+        'gidiyorsunuz': 'идти',
+        'gidiyorlar': 'идут',
+        'geliyorum': 'иду',
+        'geliyorsun': 'идёшь',
+        'geliyor': 'идёт',
+        'biliyorum': 'знаю',
+        'bilmiyorum': 'не знаю',
+        'anlıyorum': 'понимаю',
+        'anliyorum': 'понимаю',
+        'anlamıyorum': 'не понимаю',
+        'konuşuyorum': 'говорю',
+        'konusuyorum': 'говорю',
+        'içiyorum': 'пью',
+        'iciyorum': 'пью',
+        'yiyorum': 'ем',
+        'alıyorum': 'беру',
+        'aliyorum': 'беру',
+        'veriyorum': 'даю',
+        'ariyorum': 'ищу',
+        'arıyorum': 'ищу',
+        'bekliyorum': 'жду',
+        'çalışıyorum': 'работаю',
+        'calisiyorum': 'работаю',
+        'edebilirim': 'могу сделать',
+        'edebilirsin': 'можешь сделать',
+        'edebilir': 'может сделать',
+        'edebiliriz': 'можем сделать',
+        'edebilirsiniz': 'можете сделать',
+        'edebilirmisin': 'можешь ли ты сделать',
+        'edebilir misin': 'можешь ли ты сделать',
+        'edebilir misiniz': 'можете ли вы сделать',
+        'edebilirmisiniz': 'можете ли вы сделать',
+        'yapabilirim': 'могу сделать',
+        'yapabilirsin': 'можешь сделать',
+        'yapabilir': 'может сделать',
+        'yapabiliriz': 'можем сделать',
+        'yapabilirsiniz': 'можете сделать',
+        'yapabilirmisin': 'можешь ли сделать',
+        'yapabilir misin': 'можешь ли сделать',
+        'yapabilir misiniz': 'можете ли вы сделать',
+        'gelebilir miyim': 'могу ли я прийти',
+        'gelebilirmisin': 'можешь ли прийти',
+        'gelebilir misin': 'можешь ли прийти',
+        'gelebilir misiniz': 'можете ли вы прийти',
+        'gidebilir miyim': 'могу ли я пойти',
+        'gidebilirmisin': 'можешь ли пойти',
+        'gidebilir misin': 'можешь ли пойти',
+        'gidebilir misiniz': 'можете ли вы пойти',
+        'alabilir miyim': 'могу ли я взять',
+        'alabilirmisin': 'можешь ли взять',
+        'alabilir misin': 'можешь ли взять',
+        'alabilir misiniz': 'можете ли вы взять',
+        'verebilir misin': 'можешь ли дать',
+        'verebilirmisin': 'можешь ли дать',
+        'verebilir misiniz': 'можете ли вы дать',
+        'bilebilir misin': 'можешь ли знать',
+        'bilebilirmisin': 'можешь ли знать',
+        'anlayabilir misin': 'можешь ли понять',
+        'anlayabilirmisin': 'можешь ли понять',
+        'söyleyebilir misin': 'можешь ли сказать',
+        'söyleyebilir misiniz': 'можете ли вы сказать',
+        'bakabilir misin': 'можешь ли посмотреть',
+        'bakabilir misiniz': 'можете ли вы посмотреть',
+        'yardım edebilir misin': 'можешь помочь',
+        'yardım edebilir misiniz': 'можете помочь'
+      };
+
+      const CYRILLIC_ROWS = [
+        ['й', 'ц', 'у', 'к', 'е', 'н', 'г', 'ш', 'щ', 'з', 'х', 'ъ'],
+        ['ф', 'ы', 'в', 'а', 'п', 'р', 'о', 'л', 'д', 'ж', 'э', 'ё'],
+        ['я', 'ч', 'с', 'м', 'и', 'т', 'ь', 'б', 'ю']
+      ];
+
+      const sourceTextarea = document.getElementById('sourceTextarea');
+      const translatedOutput = document.getElementById('translatedOutput');
+      const pronunciationBox = document.getElementById('pronunciationBox');
+      const pronunciationOutput = document.getElementById('pronunciationOutput');
+      const statusFeedback = document.getElementById('statusFeedback');
+      const engineBadge = document.getElementById('engineBadge');
+      const wordCountText = document.getElementById('wordCountText');
+      const swapLangBtn = document.getElementById('swapLangBtn');
+      const swapBtnLabel = document.getElementById('swapBtnLabel');
+      const sourceLangBadge = document.getElementById('sourceLangBadge');
+      const targetLangBadge = document.getElementById('targetLangBadge');
+      const directionSubtitle = document.getElementById('directionSubtitle');
+      const translateBtn = document.getElementById('translateBtn');
+      const micBtn = document.getElementById('micBtn');
+      const micIcon = document.getElementById('micIcon');
+      const micBtnLabel = document.getElementById('micBtnLabel');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const whatsappShareBtn = document.getElementById('whatsappShareBtn');
+      const copyConfirmText = document.getElementById('copyConfirmText');
+      const speakBtn = document.getElementById('speakBtn');
+      const savePhraseBtn = document.getElementById('savePhraseBtn');
+      const phrasesGrid = document.getElementById('phrasesGrid');
+      const historyList = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const spellingBox = document.getElementById('spellingBox');
+      const spellingChips = document.getElementById('spellingChips');
+      const spellingHint = document.getElementById('spellingHint');
+      const cyrillicKeyboardPanel = document.getElementById('cyrillicKeyboardPanel');
+      const cyrillicKeysContainer = document.getElementById('cyrillicKeysContainer');
+      const toggleCyrillicBtn = document.getElementById('toggleCyrillicBtn');
+      const hideCyrillicBtn = document.getElementById('hideCyrillicBtn');
+      const cyrSpaceBtn = document.getElementById('cyrSpaceBtn');
+      const cyrBackspaceBtn = document.getElementById('cyrBackspaceBtn');
+      const offlineStatusPill = document.getElementById('offlineStatusPill');
+
+      function initOfflinePwaSupport() {
+        try {
+          // Ana ekran ikonu (SVG -> Data URL)
+          const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e40af"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="256" y="232" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="112">TR ⇄ RU</text><text x="256" y="340" text-anchor="middle" fill="#dbeafe" font-family="Arial,sans-serif" font-weight="700" font-size="56">ÇEVİRİ</text></svg>`;
+          const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+          const appleIconEl = document.getElementById('appleTouchIconLink');
+          if (appleIconEl) appleIconEl.href = iconUrl;
+
+          // Tek dosyalık dinamik Web App Manifest
+          const manifestObj = {
+            name: 'Türkçe – Rusça Çeviri (Çevrimdışı)',
+            short_name: 'TR–RU Çeviri',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#2563eb',
+            icons: [
+              { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestEl = document.getElementById('dynamicManifestLink');
+          if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+
+          // Çevrimdışı önbellekleme (Service Worker - Blob URL üzerinden aynı origin'de kayıt)
+          if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+            const swCode = `
+              const CACHE_NAME = 'tr-ru-offline-v1';
+              self.addEventListener('install', (e) => {
+                self.skipWaiting();
+                e.waitUntil(
+                  caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+                );
+              });
+              self.addEventListener('activate', (e) => {
+                e.waitUntil(self.clients.claim());
+              });
+              self.addEventListener('fetch', (e) => {
+                if (e.request.method !== 'GET') return;
+                e.respondWith(
+                  caches.match(e.request).then((cached) => {
+                    const networkFetch = fetch(e.request).then((res) => {
+                      if (res && res.status === 200) {
+                        const copy = res.clone();
+                        caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+                      }
+                      return res;
+                    }).catch(() => cached);
+                    return cached || networkFetch;
+                  })
+                );
+              });
+            `;
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          }
+        } catch (e) {}
+
+        const updateNetworkBadge = () => {
+          if (!offlineStatusPill) return;
+          if (navigator.onLine) {
+            offlineStatusPill.textContent = '● Çevrimiçi';
+            offlineStatusPill.style.color = '#047857';
+            offlineStatusPill.style.background = '#ecfdf5';
+            offlineStatusPill.style.borderColor = '#a7f3d0';
+          } else {
+            offlineStatusPill.textContent = '● Çevrimdışı Hazır';
+            offlineStatusPill.style.color = '#1d4ed8';
+            offlineStatusPill.style.background = '#eff6ff';
+            offlineStatusPill.style.borderColor = '#bfdbfe';
+          }
+        };
+        updateNetworkBadge();
+        window.addEventListener('online', updateNetworkBadge);
+        window.addEventListener('offline', updateNetworkBadge);
+      }
+
+      function capitalizeFirst(str) {
+        const s = String(str || '').trim();
+        if (!s) return '';
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      }
+
+      function isCyrillic(str) {
+        return /[\u0400-\u04FF]/.test(String(str || ''));
+      }
+
+      function foldTurkishAscii(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/ğ/g, 'g')
+          .replace(/ü/g, 'u')
+          .replace(/ş/g, 's')
+          .replace(/ı/g, 'i')
+          .replace(/i̇/g, 'i')
+          .replace(/ö/g, 'o')
+          .replace(/ç/g, 'c');
+      }
+
+      function levenshteinDistance(a, b) {
+        const s = String(a || '');
+        const t = String(b || '');
+        const m = s.length;
+        const n = t.length;
+        if (!m) return n;
+        if (!n) return m;
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(
+              dp[i - 1][j] + 1,
+              dp[i][j - 1] + 1,
+              dp[i - 1][j - 1] + cost
+            );
+          }
+        }
+        return dp[m][n];
+      }
+
+      function generateTurkishPronunciation(text) {
+        const s = String(text || '').toLowerCase();
+        if (!s) return '';
+        const map = {
+          'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'ye', 'ё': 'yo',
+          'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm',
+          'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
+          'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ç', 'ш': 'ş', 'щ': 'şç', 'ъ': '',
+          'ы': 'ı', 'ь': "'", 'э': 'e', 'ю': 'yu', 'я': 'ya'
+        };
+        let out = '';
+        for (const ch of s) {
+          out += Object.prototype.hasOwnProperty.call(map, ch) ? map[ch] : ch;
+        }
+        return capitalizeFirst(out.replace(/\s+/g, ' ').trim());
+      }
+
+      function getSavedPhrases() {
+        try {
+          const raw = localStorage.getItem('tr_ru_saved_phrases_v1');
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function savePhraseItem(item) {
+        try {
+          const current = getSavedPhrases();
+          const exists = current.some(x => x.tr === item.tr && x.ru === item.ru);
+          if (!exists) {
+            current.unshift(item);
+            localStorage.setItem('tr_ru_saved_phrases_v1', JSON.stringify(current.slice(0, 30)));
+          }
+        } catch (e) {}
+      }
+
+      function getHistoryList() {
+        try {
+          const raw = localStorage.getItem('tr_ru_history_v1');
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function pushHistoryItem(src, out, dir) {
+        try {
+          const cleanSrc = String(src || '').trim();
+          const cleanOut = String(out || '').trim();
+          if (!cleanSrc || !cleanOut) return;
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+          const current = getHistoryList();
+          const filtered = current.filter(item => !(item.src === cleanSrc && item.dir === dir));
+          filtered.unshift({ src: cleanSrc, out: cleanOut, dir, time: timeStr });
+          localStorage.setItem('tr_ru_history_v1', JSON.stringify(filtered.slice(0, 20)));
+          renderHistory();
+        } catch (e) {}
+      }
+
+      function clearHistoryList() {
+        try {
+          localStorage.removeItem('tr_ru_history_v1');
+        } catch (e) {}
+        renderHistory();
+      }
+
+      function getSpellingSuggestionsForText(rawText) {
+        if (direction !== 'tr-ru') return [];
+        const tokens = String(rawText || '').match(/[\p{L}]+/gu) || [];
+        const suggestions = [];
+        const seen = new Set();
+
+        for (const rawTok of tokens) {
+          const tok = rawTok.toLowerCase();
+          if (tok.length < 3) continue;
+
+          // Zaten doğru yazılmış (sözlükte veya çekimli fiil tablosunda birebir bulunan) kelimelere öneri çıkarma
+          if (
+            trToRuDict.has(tok) ||
+            allTurkishWordsSet.has(tok) ||
+            Object.prototype.hasOwnProperty.call(TURKISH_CONJUGATED_FORMS, tok)
+          ) {
+            continue;
+          }
+
+          if (Object.prototype.hasOwnProperty.call(COMMON_TYPO_MAP, tok)) {
+            const fix = COMMON_TYPO_MAP[tok];
+            if (fix && fix.toLowerCase() !== tok && !seen.has(fix.toLowerCase())) {
+              seen.add(fix.toLowerCase());
+              suggestions.push({ wrong: rawTok, suggestion: fix });
+            }
+            continue;
+          }
+
+          const foldedTok = foldTurkishAscii(tok);
+          let bestCandidate = null;
+          let bestScore = Infinity;
+
+          for (let kIdx = 0; kIdx < allTurkishWordsList.length; kIdx++) {
+            const cand = allTurkishWordsList[kIdx];
+            if (Math.abs(cand.length - tok.length) > 2) continue;
+            const dRaw = levenshteinDistance(tok, cand);
+            const dFold = levenshteinDistance(foldedTok, allTurkishWordsFoldedList[kIdx]);
+            const score = Math.min(dRaw * 1.1, dFold * 0.95 + 0.35);
+            if (score < bestScore && dRaw <= 2) {
+              bestScore = score;
+              bestCandidate = cand;
+            }
+          }
+
+          if (
+            bestCandidate &&
+            bestCandidate.toLowerCase() !== tok &&
+            foldTurkishAscii(bestCandidate) !== tok &&
+            !seen.has(bestCandidate.toLowerCase())
+          ) {
+            seen.add(bestCandidate.toLowerCase());
+            suggestions.push({ wrong: rawTok, suggestion: bestCandidate });
+          }
+        }
+
+        return suggestions.slice(0, 5);
+      }
+
+      function renderSpellingSuggestions() {
+        if (direction !== 'tr-ru') {
+          spellingBox.classList.add('hidden');
+          spellingChips.innerHTML = '';
+          return;
+        }
+
+        const list = getSpellingSuggestionsForText(sourceTextarea.value);
+        if (!list.length) {
+          spellingBox.classList.add('hidden');
+          spellingChips.innerHTML = '';
+          return;
+        }
+
+        spellingBox.classList.remove('hidden');
+        spellingHint.textContent = `${list.length} öneri`;
+        spellingChips.innerHTML = list.map(item => `
+          <button
+            type="button"
+            data-wrong="${escapeHtml(item.wrong)}"
+            data-fix="${escapeHtml(item.suggestion)}"
+            class="spell-chip"
+          >
+            <span style="text-decoration: line-through; color: #e11d48; font-weight: 600;">${escapeHtml(item.wrong)}</span>
+            <span style="color: #d97706;">→</span>
+            <span style="color: #047857;">${escapeHtml(item.suggestion)}</span>
+          </button>
+        `).join('');
+
+        spellingChips.querySelectorAll('.spell-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const wrong = btn.getAttribute('data-wrong') || '';
+            const fix = btn.getAttribute('data-fix') || '';
+            if (!wrong || !fix || wrong.toLowerCase() === fix.toLowerCase()) return;
+
+            // Unicode kelime sınırlarıyla eşleşen güvenli değiştirici
+            const currentVal = sourceTextarea.value;
+            const chars = Array.from(currentVal);
+            const isLetter = (ch) => /[\p{L}]/u.test(ch);
+            let replaced = false;
+            let nextText = '';
+            let i = 0;
+
+            while (i < chars.length) {
+              if (isLetter(chars[i])) {
+                let j = i;
+                while (j < chars.length && isLetter(chars[j])) j++;
+                const word = chars.slice(i, j).join('');
+                if (!replaced && word.toLowerCase() === wrong.toLowerCase()) {
+                  nextText += fix;
+                  replaced = true;
+                } else {
+                  nextText += word;
+                }
+                i = j;
+              } else {
+                nextText += chars[i];
+                i++;
+              }
+            }
+
+            if (!replaced) {
+              nextText = currentVal.replace(wrong, fix);
+            }
+
+            sourceTextarea.value = nextText;
+            updateWordCount();
+            renderSpellingSuggestions();
+            performTranslation(true, true);
+          });
+        });
+      }
+
+      function resolveTurkishWord(rawToken) {
+        const clean = normalizeText(rawToken);
+        if (!clean) return '';
+        if (TURKISH_CONJUGATED_FORMS[clean]) {
+          return TURKISH_CONJUGATED_FORMS[clean];
+        }
+        const foldedClean = foldTurkishAscii(clean);
+        if (TURKISH_CONJUGATED_FORMS[foldedClean]) {
+          return TURKISH_CONJUGATED_FORMS[foldedClean];
+        }
+        if (COMMON_TYPO_MAP[clean] && trToRuDict.has(COMMON_TYPO_MAP[clean])) {
+          return trToRuDict.get(COMMON_TYPO_MAP[clean]);
+        }
+        if (trToRuDict.has(clean)) {
+          return trToRuDict.get(clean);
+        }
+
+        const folded = foldTurkishAscii(clean);
+        if (trToRuDict.has(folded)) {
+          return trToRuDict.get(folded);
+        }
+
+        // Bitişik veya ekli soru/sahiplik/sıfat eklerini ayrıştır (örn. "iyimisin", "iyimisiniz", "nerelisin", "evli")
+        const questionAndModalSuffixes = [
+          'ebilirmisiniz', 'abilir misiniz', 'ebilirmisin', 'abilir misin',
+          'ebilir misiniz', 'ebilir misin', 'abilirim', 'ebilirim',
+          'mısınız', 'misiniz', 'musunuz', 'müsünüz',
+          'mıyım', 'miyim', 'muyum', 'müyüm',
+          'mısın', 'misin', 'musun', 'müsün',
+          'mıdır', 'midir', 'mudur', 'müdür',
+          'mıydı', 'miydi', 'muydu', 'müydü',
+          'mı', 'mi', 'mu', 'mü'
+        ].sort((a, b) => b.length - a.length);
+
+        for (const qSuf of questionAndModalSuffixes) {
+          if (clean.length > qSuf.length + 1 && clean.endsWith(qSuf)) {
+            const basePart = clean.slice(0, -qSuf.length);
+            const resolvedBase = resolveTurkishWord(basePart);
+            if (resolvedBase && resolvedBase !== basePart) {
+              const isAbilityQuestion = qSuf.includes('bilir');
+              if (isAbilityQuestion) {
+                return `можешь ${resolvedBase}`;
+              }
+              const isAsk = qSuf.startsWith('mı') || qSuf.startsWith('mi') || qSuf.startsWith('mu') || qSuf.startsWith('mü');
+              return isAsk ? `ли ${resolvedBase}` : resolvedBase;
+            }
+          }
+        }
+
+        const suffixes = [
+          'ıyorum', 'ıyorsun', 'ıyor', 'ıyoruz', 'ıyorsunuz', 'ıyorlar',
+          'iyorum', 'iyorsun', 'iyor', 'iyoruz', 'iyorsunuz', 'iyorlar',
+          'uyorum', 'uyorsun', 'uyor', 'uyoruz', 'uyorsunuz', 'uyorlar',
+          'üyorum', 'üyorsun', 'üyor', 'üyoruz', 'üyorsunuz', 'üyorlar',
+          'mıyorum', 'miyorum', 'muyorum', 'müyorum',
+          'acak', 'ecek', 'acağım', 'eceğim', 'acaklar', 'ecekler',
+          'lıyım', 'liyim', 'luyum', 'lüyüm',
+          'lısın', 'lisin', 'lusun', 'lüsün',
+          'lıdır', 'lidir', 'ludur', 'lüdür',
+          'lar', 'ler', 'dan', 'den', 'tan', 'ten', 'nda', 'nde', 'nta', 'nte',
+          'nın', 'nin', 'nun', 'nün', 'ın', 'in', 'un', 'ün',
+          'da', 'de', 'ta', 'te', 'ya', 'ye', 'a', 'e', 'ı', 'i', 'u', 'ü',
+          'ım', 'im', 'um', 'üm', 'm', 'ımız', 'imiz', 'umuz', 'ümüz',
+          'sız', 'siz', 'suz', 'süz', 'lı', 'li', 'lu', 'lü', 'mak', 'mek'
+        ].sort((a, b) => b.length - a.length);
+
+        for (const suf of suffixes) {
+          if (clean.length > suf.length + 1 && clean.endsWith(suf)) {
+            const stem = clean.slice(0, -suf.length);
+            if (TURKISH_CONJUGATED_FORMS[stem]) {
+              return TURKISH_CONJUGATED_FORMS[stem];
+            }
+            const candidates = [stem, stem + 'a', stem + 'e', stem + 'ı', stem + 'i', stem + 'k', foldTurkishAscii(stem)];
+            for (const c of candidates) {
+              if (trToRuDict.has(c)) {
+                return trToRuDict.get(c);
+              }
+            }
+          }
+        }
+
+        let best = null;
+        let bestDist = Infinity;
+        for (const key of ALL_TURKISH_WORDS) {
+          if (Math.abs(key.length - clean.length) > 2) continue;
+          const d = levenshteinDistance(folded, foldTurkishAscii(key));
+          if (d < bestDist && d <= 2) {
+            bestDist = d;
+            best = key;
+          }
+        }
+        if (best && trToRuDict.has(best)) {
+          return trToRuDict.get(best);
+        }
+
+        return rawToken;
+      }
+
+      function translateTurkishToRussian(rawText) {
+        const trimmed = String(rawText || '').trim();
+        if (!trimmed) return { text: '', pron: '', sourceLabelText: '' };
+
+        const norm = normalizeText(trimmed);
+        const allPhrases = [...getSavedPhrases(), ...DEFAULT_PHRASES];
+        for (const p of allPhrases) {
+          if (normalizeText(p.tr) === norm && p.ru) {
+            return {
+              text: p.ru,
+              pron: p.pron || generateTurkishPronunciation(p.ru),
+              sourceLabelText: 'Hazır kalıp eşleşmesi'
+            };
+          }
+        }
+
+        if (/tren istasyonuna nas[ıi]l giderim/i.test(norm) || /tren gar[ıi]na nas[ıi]l giderim/i.test(norm)) {
+          const ru = 'Как мне добраться до железнодорожного вокзала?';
+          return {
+            text: ru,
+            pron: 'Kak mne dobrat′sya do jeleznodorojnogo vokzala?',
+            sourceLabelText: 'Doğal ulaşım kalıbı'
+          };
+        }
+
+        if (/nas[ıi]l giderim/i.test(norm)) {
+          const placePart = norm.replace(/nas[ıi]l giderim\??/i, '').replace(/(e|a|ye|ya|na|ne)$/i, '').trim();
+          const placeRu = placePart ? resolveTurkishWord(placePart) : 'туда';
+          const ru = `Как мне добраться до ${placeRu}?`;
+          return {
+            text: ru,
+            pron: generateTurkishPronunciation(ru),
+            sourceLabelText: 'Doğal yön kalıbı'
+          };
+        }
+
+        if (trToRuDict.has(norm)) {
+          const ru = capitalizeFirst(trToRuDict.get(norm));
+          return {
+            text: ru,
+            pron: generateTurkishPronunciation(ru),
+            sourceLabelText: 'Sözlük eşleşmesi'
+          };
+        }
+
+        const words = norm.split(/\s+/).filter(Boolean);
+        const mappedWords = [];
+        for (let i = 0; i < words.length; i++) {
+          const twoWord = i + 1 < words.length ? `${words[i]} ${words[i + 1]}` : '';
+          if (twoWord && trToRuDict.has(twoWord)) {
+            mappedWords.push(trToRuDict.get(twoWord));
+            i++;
+          } else {
+            mappedWords.push(resolveTurkishWord(words[i]));
+          }
+        }
+
+        let finalRu = mappedWords.join(' ').trim();
+        if (trimmed.endsWith('?') && !finalRu.endsWith('?')) {
+          finalRu += '?';
+        }
+        finalRu = capitalizeFirst(finalRu);
+
+        return {
+          text: finalRu,
+          pron: generateTurkishPronunciation(finalRu),
+          sourceLabelText: 'Sözlük + ek motoru'
+        };
+      }
+
+      function translateRussianToTurkish(rawCyrText) {
+        const trimmed = String(rawCyrText || '').trim();
+        if (!trimmed) return { text: '', pron: '', sourceLabelText: '' };
+
+        const norm = normalizeText(trimmed);
+        const allPhrases = [...getSavedPhrases(), ...DEFAULT_PHRASES];
+        for (const p of allPhrases) {
+          if (normalizeText(p.ru) === norm && p.tr) {
+            return {
+              text: p.tr,
+              pron: p.tr,
+              sourceLabelText: 'Hazır Rusça kalıp eşleşmesi'
+            };
+          }
+        }
+
+        if (ruToTrDict.has(norm)) {
+          const trOut = capitalizeFirst(ruToTrDict.get(norm));
+          return {
+            text: trOut,
+            pron: trOut,
+            sourceLabelText: 'Rusça → Türkçe sözlük'
+          };
+        }
+
+        const ruTokenMap = {
+          'я': 'ben', 'меня': 'beni', 'мне': 'bana', 'мой': 'benim', 'моя': 'benim', 'моё': 'benim',
+          'ты': 'sen', 'тебя': 'seni', 'тебе': 'sana', 'твой': 'senin',
+          'он': 'o', 'она': 'o', 'оно': 'o', 'его': 'onu', 'её': 'onu', 'ему': 'ona', 'ей': 'ona',
+          'мы': 'biz', 'нас': 'bizi', 'нам': 'bize', 'наш': 'bizim',
+          'вы': 'siz', 'вас': 'sizi', 'вам': 'size', 'ваш': 'sizin',
+          'они': 'onlar', 'их': 'onları', 'им': 'onlara',
+          'что': 'ne', 'кто': 'kim', 'где': 'nerede', 'куда': 'nereye', 'откуда': 'nereden',
+          'когда': 'ne zaman', 'почему': 'neden', 'как': 'nasıl', 'сколько': 'ne kadar',
+          'хочу': 'istiyorum', 'хочешь': 'istiyorsun', 'хочет': 'istiyor', 'хотим': 'istiyoruz', 'хотите': 'istiyorsunuz',
+          'могу': 'yapabilirim', 'можете': 'yapabilirsiniz', 'иду': 'gidiyorum', 'идёт': 'gidiyor',
+          'знаю': 'biliyorum', 'не знаю': 'bilmiyorum', 'понимаю': 'anlıyorum', 'не понимаю': 'anlamıyorum',
+          'говорю': 'konuşuyorum', 'говорите': 'konuşuyorsunuz', 'есть': 'var', 'нет': 'yok',
+          'нужно': 'lazım', 'надо': 'lazım', 'можно': 'olur', 'здравствуйте': 'merhaba',
+          'привет': 'selam', 'спасибо': 'teşekkürler', 'пожалуйста': 'lütfen', 'извините': 'özür dilerim',
+          'вода': 'su', 'чай': 'çay', 'кофе': 'kahve', 'хлеб': 'ekmek', 'билет': 'bilet',
+          'вокзал': 'tren garı', 'аэропорт': 'havalimanı', 'метро': 'metro', 'отель': 'otel',
+          'сегодня': 'bugün', 'завтра': 'yarın', 'вчера': 'dün', 'сейчас': 'şimdi',
+          'хорошо': 'iyi', 'плохо': 'kötü', 'вегетарианец': 'vejetaryen'
+        };
+
+        const words = norm.split(/\s+/).filter(Boolean);
+        const outTokens = words.map((w) => {
+          if (ruToTrDict.has(w)) return ruToTrDict.get(w);
+          if (ruTokenMap[w]) return ruTokenMap[w];
+
+          const suffixes = ['ами', 'ями', 'ого', 'его', 'ому', 'ему', 'ой', 'ей', 'ый', 'ий', 'ая', 'яя', 'ое', 'ее', 'ые', 'ие', 'ов', 'ев', 'ам', 'ям', 'ах', 'ях', 'у', 'ю', 'а', 'я', 'ы', 'и', 'е', 'о'];
+          for (const suf of suffixes) {
+            if (w.length > suf.length + 2 && w.endsWith(suf)) {
+              const stem = w.slice(0, -suf.length);
+              if (ruTokenMap[stem]) return ruTokenMap[stem];
+              for (const [k, v] of ruToTrDict.entries()) {
+                if (k.startsWith(stem) && Math.abs(k.length - w.length) <= 3) {
+                  return v;
+                }
+              }
+            }
+          }
+
+          return isCyrillic(w) ? generateTurkishPronunciation(w) : w;
+        });
+
+        let finalTr = outTokens.join(' ').trim();
+        if (trimmed.endsWith('?') && !finalTr.endsWith('?')) {
+          finalTr += '?';
+        }
+        finalTr = capitalizeFirst(finalTr);
+
+        return {
+          text: finalTr,
+          pron: finalTr,
+          sourceLabelText: 'Rusça → Türkçe motoru'
+        };
+      }
+
+      async function translateWithGemini(rawText, dir) {
+        const text = String(rawText || '').trim();
+        if (!text || typeof fetch !== 'function' || !navigator.onLine) return null;
+        try {
+          const apiKey = '';
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+          const prompt = dir === 'tr-ru'
+            ? `Aşağıdaki Türkçe metni doğal ve doğru Rusçaya (Kiril alfabesiyle) çevir. Sadece çevrilmiş Rusça metni yaz:\n${text}`
+            : `Aşağıdaki Rusça metni doğal ve doğru Türkçeye çevir. Sadece çevrilmiş Türkçe metni yaz:\n${text}`;
+
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller ? controller.signal : undefined,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }]
+            })
+          });
+          if (timer) clearTimeout(timer);
+          if (!res.ok) return null;
+
+          const data = await res.json();
+          let aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+          aiText = aiText.replace(/^["'«»]+|["'«»]+$/g, '').trim();
+          if (!aiText) return null;
+
+          return {
+            text: aiText,
+            pron: dir === 'tr-ru' ? generateTurkishPronunciation(aiText) : aiText,
+            sourceLabelText: 'Gemini doğal çeviri'
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function renderTranslationResult(payload) {
+        lastTranslatedPayload = payload || { text: '', pron: '', sourceLabelText: '' };
+        const txt = String(lastTranslatedPayload.text || '').trim();
+        if (!txt) {
+          translatedOutput.innerHTML = `<span class="output-placeholder">Çeviri burada görünecek...</span>`;
+          pronunciationBox.classList.add('hidden');
+          pronunciationOutput.textContent = '';
+          engineBadge.textContent = '';
+          return;
+        }
+
+        translatedOutput.textContent = txt;
+        engineBadge.textContent = lastTranslatedPayload.sourceLabelText || '';
+
+        if (lastTranslatedPayload.pron) {
+          pronunciationBox.classList.remove('hidden');
+          pronunciationOutput.textContent = lastTranslatedPayload.pron;
+        } else {
+          pronunciationBox.classList.add('hidden');
+          pronunciationOutput.textContent = '';
+        }
+      }
+
+      async function performTranslation(recordHistoryNow, useAiIfAvailable) {
+        clearTimeout(liveDebounceTimer);
+        if (recordHistoryNow) {
+          clearTimeout(historyRecordTimer);
+        }
+
+        const raw = sourceTextarea.value;
+        const trimmed = raw.trim();
+
+        if (!trimmed) {
+          renderTranslationResult({ text: '', pron: '', sourceLabelText: '' });
+          statusFeedback.textContent = 'Yazdıkça veya Çevir\'e basınca çevrilir.';
+          return;
+        }
+
+        const offlineRes = direction === 'tr-ru'
+          ? translateTurkishToRussian(trimmed)
+          : translateRussianToTurkish(trimmed);
+
+        // Anında çevrimdışı sonucu göstererek arayüzü hiç bekletme
+        renderTranslationResult(offlineRes);
+        statusFeedback.textContent = useAiIfAvailable
+          ? 'Çevrildi (doğal çeviri güncelleniyor...)'
+          : (offlineRes.sourceLabelText || 'Çevrildi.');
+
+        if (useAiIfAvailable) {
+          const aiRes = await translateWithGemini(trimmed, direction);
+          if (aiRes && aiRes.text && sourceTextarea.value.trim() === trimmed) {
+            renderTranslationResult(aiRes);
+            statusFeedback.textContent = aiRes.sourceLabelText;
+            if (recordHistoryNow) {
+              pushHistoryItem(trimmed, aiRes.text, direction);
+            }
+            return;
+          }
+          if (sourceTextarea.value.trim() === trimmed) {
+            statusFeedback.textContent = offlineRes.sourceLabelText || 'Çevrildi.';
+          }
+        }
+
+        if (recordHistoryNow) {
+          pushHistoryItem(trimmed, offlineRes.text, direction);
+        } else {
+          clearTimeout(historyRecordTimer);
+          historyRecordTimer = setTimeout(() => {
+            if (sourceTextarea.value.trim() === trimmed && offlineRes.text) {
+              pushHistoryItem(trimmed, offlineRes.text, direction);
+            }
+          }, 900);
+        }
+      }
+
+      function buildCyrillicKeyboard() {
+        cyrillicKeysContainer.innerHTML = '';
+        CYRILLIC_ROWS.forEach((row, idx) => {
+          const rowDiv = document.createElement('div');
+          rowDiv.className = idx === 2 ? 'cyr-row-last' : 'cyr-row';
+          row.forEach((ch) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cyr-key';
+            btn.textContent = ch;
+            btn.addEventListener('click', () => insertAtCursor(ch));
+            rowDiv.appendChild(btn);
+          });
+          cyrillicKeysContainer.appendChild(rowDiv);
+        });
+      }
+
+      function insertAtCursor(insertStr) {
+        const start = typeof sourceTextarea.selectionStart === 'number' ? sourceTextarea.selectionStart : sourceTextarea.value.length;
+        const end = typeof sourceTextarea.selectionEnd === 'number' ? sourceTextarea.selectionEnd : sourceTextarea.value.length;
+        const val = sourceTextarea.value;
+        sourceTextarea.value = val.slice(0, start) + insertStr + val.slice(end);
+        const nextPos = start + insertStr.length;
+        sourceTextarea.focus();
+        if (typeof sourceTextarea.setSelectionRange === 'function') {
+          sourceTextarea.setSelectionRange(nextPos, nextPos);
+        }
+        updateWordCount();
+        renderSpellingSuggestions();
+        scheduleLiveTranslation();
+      }
+
+      function deleteAtCursor() {
+        const start = typeof sourceTextarea.selectionStart === 'number' ? sourceTextarea.selectionStart : sourceTextarea.value.length;
+        const end = typeof sourceTextarea.selectionEnd === 'number' ? sourceTextarea.selectionEnd : sourceTextarea.value.length;
+        const val = sourceTextarea.value;
+        if (!val.length) return;
+
+        let nextPos = 0;
+        if (start !== end) {
+          sourceTextarea.value = val.slice(0, start) + val.slice(end);
+          nextPos = start;
+        } else if (start > 0) {
+          sourceTextarea.value = val.slice(0, start - 1) + val.slice(end);
+          nextPos = start - 1;
+        } else {
+          sourceTextarea.value = val.slice(0, -1);
+          nextPos = sourceTextarea.value.length;
+        }
+
+        sourceTextarea.focus();
+        if (typeof sourceTextarea.setSelectionRange === 'function') {
+          sourceTextarea.setSelectionRange(nextPos, nextPos);
+        }
+        updateWordCount();
+        renderSpellingSuggestions();
+        scheduleLiveTranslation();
+      }
+
+      // TR -> RU modunda varsayılan olarak kapalı tutulur; RU -> TR modunda veya Kiril metin girildiğinde açılır
+      function syncCyrillicKeyboardVisibility() {
+        const hasCyrillicText = isCyrillic(sourceTextarea.value);
+        const shouldOpen = !cyrillicManuallyHidden && (direction === 'ru-tr' || hasCyrillicText || cyrillicForceOpen);
+        if (shouldOpen) {
+          cyrillicKeyboardPanel.classList.remove('hidden');
+          toggleCyrillicBtn.classList.add('active-kbd');
+        } else {
+          cyrillicKeyboardPanel.classList.add('hidden');
+          toggleCyrillicBtn.classList.remove('active-kbd');
+        }
+      }
+
+      function updateDirectionUI() {
+        if (direction === 'tr-ru') {
+          sourceLangBadge.textContent = 'Türkçe';
+          sourceLangBadge.className = 'lang-pill-tr';
+          targetLangBadge.textContent = 'Rusça (Kiril)';
+          targetLangBadge.className = 'lang-pill-ru';
+          swapBtnLabel.textContent = 'TR → RU';
+          directionSubtitle.textContent = 'Türkçe → Rusça (Kiril) • Yazım önerili, ek çözümlemeli ve Kiril klavyeli';
+          sourceTextarea.placeholder = 'Çevirmek istediğiniz kelimeyi veya cümleyi yazın... (Örn: Tren istasyonuna nasıl giderim?, vejetaryen)';
+        } else {
+          sourceLangBadge.textContent = 'Rusça (Kiril)';
+          sourceLangBadge.className = 'lang-pill-ru';
+          targetLangBadge.textContent = 'Türkçe';
+          targetLangBadge.className = 'lang-pill-tr';
+          swapBtnLabel.textContent = 'RU → TR';
+          directionSubtitle.textContent = 'Rusça (Kiril) → Türkçe • Kiril klavyesi aktif';
+          sourceTextarea.placeholder = 'Kiril alfabesiyle Rusça kelime veya cümle yazın... (Örn: Как дела?, спасибо)';
+        }
+        renderSpellingSuggestions();
+        syncCyrillicKeyboardVisibility();
+      }
+
+      function updateWordCount() {
+        wordCountText.textContent = `${sourceTextarea.value.length} karakter`;
+      }
+
+      function scheduleLiveTranslation() {
+        clearTimeout(liveDebounceTimer);
+        liveDebounceTimer = setTimeout(() => {
+          performTranslation(false, true);
+        }, 650);
+      }
+
+      function renderPhrases() {
+        const combined = [...getSavedPhrases(), ...DEFAULT_PHRASES];
+        phrasesGrid.innerHTML = combined.slice(0, 8).map((item) => `
+          <button
+            type="button"
+            data-tr="${escapeHtml(item.tr)}"
+            data-ru="${escapeHtml(item.ru)}"
+            class="phrase-card"
+          >
+            <div class="phrase-tr">${escapeHtml(item.tr)}</div>
+            <div class="phrase-ru">${escapeHtml(item.ru)}</div>
+          </button>
+        `).join('');
+
+        phrasesGrid.querySelectorAll('.phrase-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tr = btn.getAttribute('data-tr') || '';
+            const ru = btn.getAttribute('data-ru') || '';
+            if (direction === 'tr-ru') {
+              sourceTextarea.value = tr;
+            } else {
+              cyrillicManuallyHidden = false;
+              sourceTextarea.value = ru;
+            }
+            updateWordCount();
+            renderSpellingSuggestions();
+            syncCyrillicKeyboardVisibility();
+            performTranslation(true, false);
+          });
+        });
+      }
+
+      function renderHistory() {
+        const list = getHistoryList();
+        if (!list.length) {
+          historyList.innerHTML = `<div style="font-size: 12px; color: #94a3b8; padding: 6px 0;">Henüz geçmiş çeviri yok.</div>`;
+          return;
+        }
+        historyList.innerHTML = list.map((item) => `
+          <button
+            type="button"
+            data-src="${escapeHtml(item.src)}"
+            data-dir="${escapeHtml(item.dir || 'tr-ru')}"
+            class="history-item"
+          >
+            <div style="min-width: 0; overflow: hidden;">
+              <div style="font-size: 11.5px; font-weight: 600; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                ${escapeHtml(item.src)}
+              </div>
+              <div style="font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                ${escapeHtml(item.out)}
+              </div>
+            </div>
+            <span style="font-size: 10.5px; font-weight: 700; color: #94a3b8; flex-shrink: 0;">${escapeHtml(item.time || '')}</span>
+          </button>
+        `).join('');
+
+        historyList.querySelectorAll('.history-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const src = btn.getAttribute('data-src') || '';
+            const dir = btn.getAttribute('data-dir') === 'ru-tr' ? 'ru-tr' : 'tr-ru';
+            direction = dir;
+            cyrillicManuallyHidden = false;
+            sourceTextarea.value = src;
+            updateDirectionUI();
+            updateWordCount();
+            performTranslation(false, false);
+          });
+        });
+      }
+
+      function copyOutputToClipboard() {
+        const txt = String(lastTranslatedPayload.text || '').trim();
+        if (!txt) return;
+        let copied = false;
+        try {
+          const helper = document.createElement('textarea');
+          helper.value = txt;
+          helper.setAttribute('readonly', '');
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.appendChild(helper);
+          helper.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(helper);
+        } catch (e) {
+          copied = false;
+        }
+
+        if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(txt).catch(() => {});
+        }
+
+        copyConfirmText.textContent = 'Kopyalandı ✓';
+        setTimeout(() => {
+          copyConfirmText.textContent = '';
+        }, 1600);
+      }
+
+      function shareOnWhatsApp() {
+        const src = sourceTextarea.value.trim();
+        const out = String(lastTranslatedPayload.text || '').trim();
+        if (!src && !out) return;
+        const message = out ? `${src}\n→ ${out}` : src;
+        const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      function speakOutput() {
+        const txt = String(lastTranslatedPayload.text || '').trim();
+        if (!txt || typeof window.speechSynthesis === 'undefined') return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(txt);
+          utter.lang = isCyrillic(txt) ? 'ru-RU' : 'tr-TR';
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      function stopSpeechRecognition() {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        micIcon.textContent = '🎤';
+        micBtnLabel.textContent = 'Mikrofon';
+        if (speechRecognition) {
+          try {
+            speechRecognition.stop();
+          } catch (e) {}
+        }
+      }
+
+      function toggleSpeechRecognition() {
+        const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognitionCtor) {
+          statusFeedback.textContent = 'Bu tarayıcı/görünüm sesle yazmayı desteklemiyor; Safari veya Chrome ile açın.';
+          return;
+        }
+
+        if (isListening) {
+          stopSpeechRecognition();
+          if (sourceTextarea.value.trim()) {
+            performTranslation(true, true);
+          }
+          return;
+        }
+
+        const startRecognizer = () => {
+          try {
+            if (speechRecognition) {
+              try { speechRecognition.abort(); } catch (e) {}
+            }
+            speechRecognition = new SpeechRecognitionCtor();
+            speechRecognition.lang = direction === 'tr-ru' ? 'tr-TR' : 'ru-RU';
+            speechRecognition.interimResults = true;
+            // iOS Safari'de continuous=true bazı durumlarda erken kapanabilir; güvenli başlatma kullanılır
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+            speechRecognition.continuous = !isIOS;
+            speechBaseText = sourceTextarea.value.trim();
+
+            speechRecognition.onstart = () => {
+              isListening = true;
+              micBtn.classList.add('listening');
+              micIcon.textContent = '⏹️';
+              micBtnLabel.textContent = 'Dinliyor...';
+              statusFeedback.textContent = direction === 'tr-ru'
+                ? 'Türkçe konuşun, anında çevrilsin...'
+                : 'Rusça konuşun, anında çevrilsin...';
+            };
+
+            speechRecognition.onresult = (event) => {
+              let finalTranscript = '';
+              let interimTranscript = '';
+
+              for (let i = event.resultIndex; i < event.results.length; i++) {
+                const res = event.results[i];
+                const txt = res[0] && res[0].transcript ? res[0].transcript : '';
+                if (res.isFinal) {
+                  finalTranscript += txt + ' ';
+                } else {
+                  interimTranscript += txt;
+                }
+              }
+
+              if (finalTranscript.trim()) {
+                speechBaseText = (speechBaseText + ' ' + finalTranscript.trim()).trim();
+              }
+
+              const combined = (speechBaseText + ' ' + interimTranscript).trim();
+              sourceTextarea.value = combined;
+              if (isCyrillic(combined)) {
+                cyrillicManuallyHidden = false;
+              }
+              updateWordCount();
+              renderSpellingSuggestions();
+              syncCyrillicKeyboardVisibility();
+
+              if (combined) {
+                performTranslation(false, false);
+                if (finalTranscript.trim()) {
+                  scheduleLiveTranslation();
+                }
+              }
+            };
+
+            speechRecognition.onerror = (event) => {
+              const errCode = event && event.error ? event.error : '';
+              stopSpeechRecognition();
+              if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+                statusFeedback.textContent = 'Mikrofon izni kapalı. iPhone Ayarlar > Safari/Tarayıcı > Mikrofon iznini açın.';
+              } else if (errCode === 'audio-capture') {
+                statusFeedback.textContent = 'Mikrofon aygıtına erişilemedi.';
+              } else if (errCode === 'network') {
+                statusFeedback.textContent = 'Ses tanıma için internet bağlantısı gerekiyor.';
+              } else if (errCode !== 'aborted') {
+                statusFeedback.textContent = 'Ses algılanamadı, tekrar deneyin.';
+              }
+            };
+
+            speechRecognition.onend = () => {
+              const hadText = Boolean(sourceTextarea.value.trim());
+              const wasActive = isListening;
+              isListening = false;
+              micBtn.classList.remove('listening');
+              micIcon.textContent = '🎤';
+              micBtnLabel.textContent = 'Mikrofon';
+              if (wasActive && hadText) {
+                performTranslation(true, true);
+              }
+            };
+
+            speechRecognition.start();
+          } catch (e) {
+            stopSpeechRecognition();
+            statusFeedback.textContent = 'Mikrofon başlatılamadı; sayfayı HTTPS/Safari üzerinden açın.';
+          }
+        };
+
+        // Bazı tarayıcılarda/iOS'ta önce getUserMedia ile izin istemek mikrofonu daha sorunsuz açar
+        if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+          navigator.mediaDevices.getUserMedia({ audio: true })
+            .then((stream) => {
+              try {
+                stream.getTracks().forEach(t => t.stop());
+              } catch (e) {}
+              startRecognizer();
+            })
+            .catch((err) => {
+              if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+                statusFeedback.textContent = 'Mikrofon izni reddedildi. Tarayıcı ayarlarından mikrofon izni verin.';
+              } else {
+                startRecognizer();
+              }
+            });
+        } else {
+          startRecognizer();
+        }
+      }
+
+      sourceTextarea.addEventListener('input', () => {
+        if (isCyrillic(sourceTextarea.value)) {
+          cyrillicManuallyHidden = false;
+        }
+        updateWordCount();
+        renderSpellingSuggestions();
+        syncCyrillicKeyboardVisibility();
+        scheduleLiveTranslation();
+      });
+
+      sourceTextarea.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          renderSpellingSuggestions();
+          performTranslation(true, true);
+        }
+      });
+
+      swapLangBtn.addEventListener('click', () => {
+        const prevOut = String(lastTranslatedPayload.text || '').trim();
+        direction = direction === 'tr-ru' ? 'ru-tr' : 'tr-ru';
+        cyrillicManuallyHidden = false;
+        updateDirectionUI();
+
+        if (prevOut) {
+          sourceTextarea.value = prevOut;
+          updateWordCount();
+          renderSpellingSuggestions();
+          syncCyrillicKeyboardVisibility();
+          performTranslation(true, true);
+        } else if (sourceTextarea.value.trim()) {
+          performTranslation(true, true);
+        }
+      });
+
+      translateBtn.addEventListener('click', () => {
+        renderSpellingSuggestions();
+        performTranslation(true, true);
+      });
+
+      micBtn.addEventListener('click', toggleSpeechRecognition);
+
+      clearAllBtn.addEventListener('click', () => {
+        stopSpeechRecognition();
+        clearTimeout(liveDebounceTimer);
+        clearTimeout(historyRecordTimer);
+        speechBaseText = '';
+        sourceTextarea.value = '';
+        cyrillicForceOpen = false;
+        renderTranslationResult({ text: '', pron: '', sourceLabelText: '' });
+        renderSpellingSuggestions();
+        syncCyrillicKeyboardVisibility();
+        updateWordCount();
+        statusFeedback.textContent = 'Yazdıkça veya Çevir\'e basınca çevrilir.';
+      });
+
+      copyBtn.addEventListener('click', copyOutputToClipboard);
+      whatsappShareBtn.addEventListener('click', shareOnWhatsApp);
+      speakBtn.addEventListener('click', speakOutput);
+
+      savePhraseBtn.addEventListener('click', () => {
+        const src = sourceTextarea.value.trim();
+        const out = String(lastTranslatedPayload.text || '').trim();
+        if (!src || !out) return;
+        const item = direction === 'tr-ru'
+          ? { tr: src, ru: out, pron: lastTranslatedPayload.pron || generateTurkishPronunciation(out) }
+          : { tr: out, ru: src, pron: out };
+        savePhraseItem(item);
+        renderPhrases();
+        copyConfirmText.textContent = 'Kalıplara eklendi ★';
+        setTimeout(() => {
+          copyConfirmText.textContent = '';
+        }, 1600);
+      });
+
+      clearHistoryBtn.addEventListener('click', clearHistoryList);
+
+      toggleCyrillicBtn.addEventListener('click', () => {
+        const isHidden = cyrillicKeyboardPanel.classList.contains('hidden');
+        if (isHidden) {
+          cyrillicManuallyHidden = false;
+          cyrillicForceOpen = true;
+          cyrillicKeyboardPanel.classList.remove('hidden');
+          toggleCyrillicBtn.classList.add('active-kbd');
+        } else {
+          cyrillicManuallyHidden = true;
+          cyrillicForceOpen = false;
+          cyrillicKeyboardPanel.classList.add('hidden');
+          toggleCyrillicBtn.classList.remove('active-kbd');
+        }
+      });
+
+      hideCyrillicBtn.addEventListener('click', () => {
+        cyrillicManuallyHidden = true;
+        cyrillicForceOpen = false;
+        cyrillicKeyboardPanel.classList.add('hidden');
+        toggleCyrillicBtn.classList.remove('active-kbd');
+      });
+
+      cyrSpaceBtn.addEventListener('click', () => insertAtCursor(' '));
+      cyrBackspaceBtn.addEventListener('click', deleteAtCursor);
+
+      buildCyrillicKeyboard();
+      updateDirectionUI();
+      updateWordCount();
+      renderPhrases();
+      renderHistory();
+      initOfflinePwaSupport();
+    })();
+  </script>
+</body>
+</html>
