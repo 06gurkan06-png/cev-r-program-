@@ -1934,8 +1934,17 @@
         micIcon.textContent = '🎤';
         micBtnLabel.textContent = 'Mikrofon';
         if (speechRecognition) {
+          const activeRec = speechRecognition;
+          speechRecognition = null;
+          activeRec.onstart = null;
+          activeRec.onresult = null;
+          activeRec.onerror = null;
+          activeRec.onend = null;
           try {
-            speechRecognition.stop();
+            activeRec.stop();
+          } catch (e) {}
+          try {
+            activeRec.abort();
           } catch (e) {}
         }
       }
@@ -1955,30 +1964,32 @@
           return;
         }
 
+        // Önceki oturumu tamamen temizleyip yeni oturum başlat (tekrar denemelerde kilitlenmeyi önler)
+        stopSpeechRecognition();
+
         try {
-          if (speechRecognition) {
-            try { speechRecognition.abort(); } catch (e) {}
-          }
-          speechRecognition = new SpeechRecognitionCtor();
-          speechRecognition.lang = direction === 'tr-ru' ? 'tr-TR' : 'ru-RU';
-          speechRecognition.interimResults = true;
-          speechRecognition.maxAlternatives = 1;
-          // iOS Safari'de continuous=true bazı durumlarda erken kapanabilir; güvenli başlatma kullanılır
+          const rec = new SpeechRecognitionCtor();
+          speechRecognition = rec;
+          rec.lang = direction === 'ru-tr' ? 'ru-RU' : 'tr-TR';
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
           const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
-          speechRecognition.continuous = !isIOS;
+          rec.continuous = !isIOS;
           speechBaseText = sourceTextarea.value.trim();
 
-          speechRecognition.onstart = () => {
+          rec.onstart = () => {
+            if (speechRecognition !== rec) return;
             isListening = true;
             micBtn.classList.add('listening');
             micIcon.textContent = '⏹️';
             micBtnLabel.textContent = 'Dinliyor...';
-            statusFeedback.textContent = direction === 'tr-ru'
-              ? 'Türkçe konuşun, anında çevrilsin...'
-              : 'Rusça konuşun, anında çevrilsin...';
+            statusFeedback.textContent = direction === 'ru-tr'
+              ? 'Rusça konuşun (ru-RU), anında Türkçeye çevrilsin...'
+              : 'Türkçe konuşun (tr-TR), anında Rusçaya çevrilsin...';
           };
 
-          speechRecognition.onresult = (event) => {
+          rec.onresult = (event) => {
+            if (speechRecognition !== rec) return;
             let finalTranscript = '';
             let interimTranscript = '';
 
@@ -1998,7 +2009,7 @@
 
             const combined = (speechBaseText + ' ' + interimTranscript).trim();
             sourceTextarea.value = combined;
-            if (isCyrillic(combined)) {
+            if (direction === 'ru-tr' || isCyrillic(combined)) {
               cyrillicManuallyHidden = false;
             }
             updateWordCount();
@@ -2013,7 +2024,8 @@
             }
           };
 
-          speechRecognition.onerror = (event) => {
+          rec.onerror = (event) => {
+            if (speechRecognition !== rec) return;
             const errCode = event && event.error ? event.error : '';
             stopSpeechRecognition();
             if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
@@ -2024,14 +2036,20 @@
               statusFeedback.textContent = 'Ses tanıma için internet bağlantısı gerekiyor.';
             } else if (errCode === 'no-speech') {
               statusFeedback.textContent = 'Ses duyulmadı; mikrofona biraz daha yakın konuşup tekrar basın.';
+            } else if (errCode === 'language-not-supported') {
+              statusFeedback.textContent = direction === 'ru-tr'
+                ? 'Bu cihazda Rusça (ru-RU) ses tanıma paketi bulunamadı; iPhone Ayarlar > Genel > Klavye > Dikte Dilleri kısmından Rusçayı ekleyin.'
+                : 'Bu dil için ses tanıma desteklenmiyor.';
             } else if (errCode !== 'aborted') {
               statusFeedback.textContent = `Ses tanıma hatası (${errCode || 'bilinmiyor'}), tekrar deneyin.`;
             }
           };
 
-          speechRecognition.onend = () => {
+          rec.onend = () => {
+            if (speechRecognition !== rec) return;
             const hadText = Boolean(sourceTextarea.value.trim());
             const wasActive = isListening;
+            speechRecognition = null;
             isListening = false;
             micBtn.classList.remove('listening');
             micIcon.textContent = '🎤';
@@ -2041,7 +2059,7 @@
             }
           };
 
-          speechRecognition.start();
+          rec.start();
         } catch (e) {
           stopSpeechRecognition();
           statusFeedback.textContent = 'Mikrofon başlatılamadı; sayfayı HTTPS/Safari üzerinden açın.';
