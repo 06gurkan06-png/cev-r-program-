@@ -1955,115 +1955,96 @@
           return;
         }
 
-        const startRecognizer = () => {
-          try {
-            if (speechRecognition) {
-              try { speechRecognition.abort(); } catch (e) {}
-            }
-            speechRecognition = new SpeechRecognitionCtor();
-            speechRecognition.lang = direction === 'tr-ru' ? 'tr-TR' : 'ru-RU';
-            speechRecognition.interimResults = true;
-            // iOS Safari'de continuous=true bazı durumlarda erken kapanabilir; güvenli başlatma kullanılır
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
-            speechRecognition.continuous = !isIOS;
-            speechBaseText = sourceTextarea.value.trim();
-
-            speechRecognition.onstart = () => {
-              isListening = true;
-              micBtn.classList.add('listening');
-              micIcon.textContent = '⏹️';
-              micBtnLabel.textContent = 'Dinliyor...';
-              statusFeedback.textContent = direction === 'tr-ru'
-                ? 'Türkçe konuşun, anında çevrilsin...'
-                : 'Rusça konuşun, anında çevrilsin...';
-            };
-
-            speechRecognition.onresult = (event) => {
-              let finalTranscript = '';
-              let interimTranscript = '';
-
-              for (let i = event.resultIndex; i < event.results.length; i++) {
-                const res = event.results[i];
-                const txt = res[0] && res[0].transcript ? res[0].transcript : '';
-                if (res.isFinal) {
-                  finalTranscript += txt + ' ';
-                } else {
-                  interimTranscript += txt;
-                }
-              }
-
-              if (finalTranscript.trim()) {
-                speechBaseText = (speechBaseText + ' ' + finalTranscript.trim()).trim();
-              }
-
-              const combined = (speechBaseText + ' ' + interimTranscript).trim();
-              sourceTextarea.value = combined;
-              if (isCyrillic(combined)) {
-                cyrillicManuallyHidden = false;
-              }
-              updateWordCount();
-              renderSpellingSuggestions();
-              syncCyrillicKeyboardVisibility();
-
-              if (combined) {
-                performTranslation(false, false);
-                if (finalTranscript.trim()) {
-                  scheduleLiveTranslation();
-                }
-              }
-            };
-
-            speechRecognition.onerror = (event) => {
-              const errCode = event && event.error ? event.error : '';
-              stopSpeechRecognition();
-              if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
-                statusFeedback.textContent = 'Mikrofon izni kapalı. iPhone Ayarlar > Safari/Tarayıcı > Mikrofon iznini açın.';
-              } else if (errCode === 'audio-capture') {
-                statusFeedback.textContent = 'Mikrofon aygıtına erişilemedi.';
-              } else if (errCode === 'network') {
-                statusFeedback.textContent = 'Ses tanıma için internet bağlantısı gerekiyor.';
-              } else if (errCode !== 'aborted') {
-                statusFeedback.textContent = 'Ses algılanamadı, tekrar deneyin.';
-              }
-            };
-
-            speechRecognition.onend = () => {
-              const hadText = Boolean(sourceTextarea.value.trim());
-              const wasActive = isListening;
-              isListening = false;
-              micBtn.classList.remove('listening');
-              micIcon.textContent = '🎤';
-              micBtnLabel.textContent = 'Mikrofon';
-              if (wasActive && hadText) {
-                performTranslation(true, true);
-              }
-            };
-
-            speechRecognition.start();
-          } catch (e) {
-            stopSpeechRecognition();
-            statusFeedback.textContent = 'Mikrofon başlatılamadı; sayfayı HTTPS/Safari üzerinden açın.';
+        try {
+          if (speechRecognition) {
+            try { speechRecognition.abort(); } catch (e) {}
           }
-        };
+          speechRecognition = new SpeechRecognitionCtor();
+          speechRecognition.lang = direction === 'tr-ru' ? 'tr-TR' : 'ru-RU';
+          speechRecognition.interimResults = true;
+          speechRecognition.maxAlternatives = 1;
+          // iOS Safari'de continuous=true bazı durumlarda erken kapanabilir; güvenli başlatma kullanılır
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+          speechRecognition.continuous = !isIOS;
+          speechBaseText = sourceTextarea.value.trim();
 
-        // Bazı tarayıcılarda/iOS'ta önce getUserMedia ile izin istemek mikrofonu daha sorunsuz açar
-        if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
-          navigator.mediaDevices.getUserMedia({ audio: true })
-            .then((stream) => {
-              try {
-                stream.getTracks().forEach(t => t.stop());
-              } catch (e) {}
-              startRecognizer();
-            })
-            .catch((err) => {
-              if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
-                statusFeedback.textContent = 'Mikrofon izni reddedildi. Tarayıcı ayarlarından mikrofon izni verin.';
+          speechRecognition.onstart = () => {
+            isListening = true;
+            micBtn.classList.add('listening');
+            micIcon.textContent = '⏹️';
+            micBtnLabel.textContent = 'Dinliyor...';
+            statusFeedback.textContent = direction === 'tr-ru'
+              ? 'Türkçe konuşun, anında çevrilsin...'
+              : 'Rusça konuşun, anında çevrilsin...';
+          };
+
+          speechRecognition.onresult = (event) => {
+            let finalTranscript = '';
+            let interimTranscript = '';
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              const txt = res[0] && res[0].transcript ? res[0].transcript : '';
+              if (res.isFinal) {
+                finalTranscript += txt + ' ';
               } else {
-                startRecognizer();
+                interimTranscript += txt;
               }
-            });
-        } else {
-          startRecognizer();
+            }
+
+            if (finalTranscript.trim()) {
+              speechBaseText = (speechBaseText + ' ' + finalTranscript.trim()).trim();
+            }
+
+            const combined = (speechBaseText + ' ' + interimTranscript).trim();
+            sourceTextarea.value = combined;
+            if (isCyrillic(combined)) {
+              cyrillicManuallyHidden = false;
+            }
+            updateWordCount();
+            renderSpellingSuggestions();
+            syncCyrillicKeyboardVisibility();
+
+            if (combined) {
+              performTranslation(false, false);
+              if (finalTranscript.trim()) {
+                scheduleLiveTranslation();
+              }
+            }
+          };
+
+          speechRecognition.onerror = (event) => {
+            const errCode = event && event.error ? event.error : '';
+            stopSpeechRecognition();
+            if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+              statusFeedback.textContent = 'Mikrofon izni kapalı. iPhone Ayarlar > Safari/Tarayıcı > Mikrofon iznini açın.';
+            } else if (errCode === 'audio-capture') {
+              statusFeedback.textContent = 'Mikrofon aygıtına erişilemedi veya başka uygulama kullanıyor.';
+            } else if (errCode === 'network') {
+              statusFeedback.textContent = 'Ses tanıma için internet bağlantısı gerekiyor.';
+            } else if (errCode === 'no-speech') {
+              statusFeedback.textContent = 'Ses duyulmadı; mikrofona biraz daha yakın konuşup tekrar basın.';
+            } else if (errCode !== 'aborted') {
+              statusFeedback.textContent = `Ses tanıma hatası (${errCode || 'bilinmiyor'}), tekrar deneyin.`;
+            }
+          };
+
+          speechRecognition.onend = () => {
+            const hadText = Boolean(sourceTextarea.value.trim());
+            const wasActive = isListening;
+            isListening = false;
+            micBtn.classList.remove('listening');
+            micIcon.textContent = '🎤';
+            micBtnLabel.textContent = 'Mikrofon';
+            if (wasActive && hadText) {
+              performTranslation(true, true);
+            }
+          };
+
+          speechRecognition.start();
+        } catch (e) {
+          stopSpeechRecognition();
+          statusFeedback.textContent = 'Mikrofon başlatılamadı; sayfayı HTTPS/Safari üzerinden açın.';
         }
       }
 
