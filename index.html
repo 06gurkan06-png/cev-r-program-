@@ -3502,8 +3502,29 @@
         const words = norm.split(/\s+/).filter(Boolean);
 
         if (dir === 'tr-ru') {
+          const defaultHit = DEFAULT_PHRASES.find(
+            (p) => normalizeText(p.tr) === norm || foldTurkishAscii(normalizeText(p.tr)) === foldTurkishAscii(norm)
+          );
+          if (defaultHit) {
+            return {
+              text: defaultHit.ru,
+              pron: defaultHit.pron || generateTurkishPronunciation(defaultHit.ru),
+              sourceLabelText: 'Hazır Kalıp'
+            };
+          }
+
           if (trToRuDict.has(norm)) {
-            const ruOut = capitalizeFirst(trToRuDict.get(norm).split(/\s+/)[0] ? trToRuDict.get(norm) : '');
+            const ruOut = capitalizeFirst(trToRuDict.get(norm));
+            return {
+              text: ruOut,
+              pron: generateTurkishPronunciation(ruOut),
+              sourceLabelText: 'Yerel Sözlük'
+            };
+          }
+
+          const foldedNorm = foldTurkishAscii(norm);
+          if (trToRuDict.has(foldedNorm)) {
+            const ruOut = capitalizeFirst(trToRuDict.get(foldedNorm));
             return {
               text: ruOut,
               pron: generateTurkishPronunciation(ruOut),
@@ -3519,6 +3540,9 @@
               return trToRuDict.get(w).split(/\s+/)[0];
             }
             const folded = foldTurkishAscii(w);
+            if (Object.prototype.hasOwnProperty.call(TURKISH_CONJUGATED_FORMS, folded)) {
+              return TURKISH_CONJUGATED_FORMS[folded];
+            }
             if (trToRuDict.has(folded)) {
               return trToRuDict.get(folded).split(/\s+/)[0];
             }
@@ -3536,6 +3560,15 @@
             sourceLabelText: 'Yerel Kural Motoru'
           };
         } else {
+          const defaultRuHit = DEFAULT_PHRASES.find((p) => normalizeText(p.ru) === norm);
+          if (defaultRuHit) {
+            return {
+              text: defaultRuHit.tr,
+              pron: defaultRuHit.tr,
+              sourceLabelText: 'Hazır Kalıp'
+            };
+          }
+
           if (ruToTrDict.has(norm)) {
             const trOut = capitalizeFirst(ruToTrDict.get(norm));
             return {
@@ -3569,7 +3602,7 @@
         if (!navigator.onLine) return null;
         const langPair = dir === 'tr-ru' ? 'tr|ru' : 'ru|tr';
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3500);
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
         try {
           const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(langPair)}`;
           const res = await fetch(url, { signal: controller.signal });
@@ -3620,9 +3653,11 @@
         const raw = sourceTextarea.value.trim();
         if (!raw) {
           renderTranslationResult({ text: '', pron: '', sourceLabelText: '' });
+          statusFeedback.textContent = 'Yazdıkça veya Çevir\'e basınca çevrilir.';
           return;
         }
 
+        statusFeedback.textContent = 'Çevriliyor...';
         const localResult = translateLocally(raw, direction);
         renderTranslationResult(localResult);
 
@@ -3631,6 +3666,9 @@
 
         const finalResult = onlineResult || localResult;
         renderTranslationResult(finalResult);
+        statusFeedback.textContent = finalResult.sourceLabelText
+          ? `${finalResult.sourceLabelText} ile güncellendi.`
+          : 'Çeviri tamamlandı.';
 
         if (shouldSaveHistory && finalResult.text) {
           recordHistoryItem(raw, finalResult.text, direction);
